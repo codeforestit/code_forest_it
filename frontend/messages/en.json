@@ -1,0 +1,33 @@
+{
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "saas": "SaaS Products",
+    "portfolio": "Portfolio",
+    "pricing": "Pricing",
+    "about": "About Us",
+    "blog": "Blog",
+    "contact": "Contact",
+    "support": "Support & FAQ",
+    "bookCall": "Book a Free Consultation"
+  },
+  "controls": {
+    "language": "Language",
+    "currency": "Currency"
+  },
+  "common": {
+    "exploreSaas": "Explore SaaS Products",
+    "tryLiveDemo": "Try Live Demo",
+    "getStarted": "Get Started",
+    "requestQuote": "Request Custom Quote",
+    "startingFrom": "Starting from",
+    "monthly": "/mo",
+    "yearly": "/yr",
+    "oneTime": "One-time",
+    "notFoundTitle": "Page Not Found",
+    "notFoundDesc": "The page you are looking for does not exist or has been moved.",
+    "backHome": "Back to Home",
+    "errorTitle": "Something Went Wrong",
+    "retry": "Try Again"
+  }
+}

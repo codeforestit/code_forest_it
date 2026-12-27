@@ -1,0 +1,33 @@
+{
+  "nav": {
+    "home": "হোম",
+    "services": "সার্ভিস",
+    "saas": "SaaS প্রোডাক্ট",
+    "portfolio": "পোর্টফোলিও",
+    "pricing": "প্রাইসিং",
+    "about": "আমাদের সম্পর্কে",
+    "blog": "ব্লগ",
+    "contact": "যোগাযোগ",
+    "support": "সাপোর্ট ও FAQ",
+    "bookCall": "ফ্রি কনসালটেশন বুক করুন"
+  },
+  "controls": {
+    "language": "ভাষা",
+    "currency": "মুদ্রা"
+  },
+  "common": {
+    "exploreSaas": "SaaS প্রোডাক্ট দেখুন",
+    "tryLiveDemo": "লাইভ ডেমো দেখুন",
+    "getStarted": "শুরু করুন",
+    "requestQuote": "কাস্টম কোটেশন চান",
+    "startingFrom": "শুরু হচ্ছে",
+    "monthly": "/মাস",
+    "yearly": "/বছর",
+    "oneTime": "এককালীন",
+    "notFoundTitle": "পৃষ্ঠাটি পাওয়া যায়নি",
+    "notFoundDesc": "আপনি যে পৃষ্ঠাটি খুঁজছেন তা নেই বা সরানো হয়েছে।",
+    "backHome": "হোমে ফিরে যান",
+    "errorTitle": "কিছু একটা সমস্যা হয়েছে",
+    "retry": "আবার চেষ্টা করুন"
+  }
+}

@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #04070f;
+  color: #f8fafc;
+  font-family: var(--font-sans), var(--font-bn), system-ui, -apple-system, sans-serif;
+  @apply antialiased selection:bg-[#3b82f6] selection:text-white;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display), var(--font-bn), system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+@keyframes badge-shimmer {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%,
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.animate-badge-shimmer {
+  animation: badge-shimmer 4.2s ease-in-out infinite;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  -webkit-box-shadow: 0 0 0px 1000px #060b16 inset;
+  transition: background-color 5000s ease-in-out 0s;
+}

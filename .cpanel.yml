@@ -1,0 +1,9 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/<CPANEL_USER>/code-forest-it
+    - /bin/mkdir -p $DEPLOYPATH/backend/tmp $DEPLOYPATH/frontend/tmp
+    - /bin/cp -R backend/* $DEPLOYPATH/backend/
+    - /bin/cp -R frontend/* $DEPLOYPATH/frontend/
+    - cd $DEPLOYPATH/backend && npm ci && npm run build && npm prune --omit=dev && touch tmp/restart.txt
+    - cd $DEPLOYPATH/frontend && npm ci && NODE_OPTIONS="--max-old-space-size=1024" npm run build && touch tmp/restart.txt

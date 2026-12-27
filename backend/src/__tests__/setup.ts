@@ -1,0 +1,15 @@
+process.env.NODE_ENV = 'test';
+process.env.JWT_ACCESS_SECRET = 'test_access_secret_key_min_32_chars_long';
+process.env.JWT_REFRESH_SECRET = 'test_refresh_secret_key_min_32_chars_long';
+process.env.FRONTEND_URL = 'http://localhost:3000';
+process.env.REVALIDATE_SECRET = 'test_revalidate_secret';
+process.env.CRON_SECRET = 'test_cron_secret';
+process.env.TURNSTILE_SECRET_KEY = 'test_turnstile_secret';
+process.env.CALENDLY_WEBHOOK_SECRET = 'test_calendly_secret';
+process.env.CLOUDINARY_URL = 'cloudinary://123456:abcdef@demo';
+process.env.SMTP_HOST = 'mail.test.local';
+process.env.SMTP_PORT = '465';
+process.env.SMTP_SECURE = 'true';
+process.env.SMTP_USER = 'test@codeforestit.com';
+process.env.SMTP_PASS = 'test_smtp_pass';
+process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/placeholder';
