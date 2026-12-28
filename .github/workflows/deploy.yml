@@ -66,3 +66,19 @@ jobs:
             **/node_modules/**
             .next/cache/**
             .env*
+
+      - name: Deploy root server.js via FTP/FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.CPANEL_FTP_HOST }}
+          username: ${{ secrets.CPANEL_FTP_USER }}
+          password: ${{ secrets.CPANEL_FTP_PASS }}
+          local-dir: ./
+          server-dir: /code-forest-it/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            backend/**
+            frontend/**
+            .env*
