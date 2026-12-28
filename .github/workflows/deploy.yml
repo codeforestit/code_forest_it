@@ -24,7 +24,6 @@ jobs:
           npm run typecheck
           npm run test
           npm run build
-          npm prune --omit=dev
 
       - name: Install & Build Frontend
         working-directory: frontend
@@ -48,6 +47,8 @@ jobs:
           server-dir: /code-forest-it/backend/
           exclude: |
             **/.git*
+            **/.git*/**
+            **/node_modules/**
             src/**
             .env*
 
@@ -61,4 +62,7 @@ jobs:
           server-dir: /code-forest-it/frontend/
           exclude: |
             **/.git*
+            **/.git*/**
+            **/node_modules/**
+            .next/cache/**
             .env*
