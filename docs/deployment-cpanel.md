@@ -62,13 +62,18 @@ Copy values from [`.env.example`](../.env.example) into cPanel Node.js App **Env
 - `SMTP_PORT=465`
 - `SMTP_USER=noreply@yourdomain.com`
 - `SMTP_PASS=<cpanel_email_password>`
-- `SMTP_FROM=Code Forest IT <noreply@yourdomain.com>`
+- `EMAIL_FROM=Code Forest IT <noreply@yourdomain.com>`
 - `CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>` (do NOT duplicate `CLOUDINARY_URL=` inside the value)
 - `TURNSTILE_SECRET_KEY=...` & `NEXT_PUBLIC_TURNSTILE_SITE_KEY=...`
-- `SEED_SUPER_ADMIN_EMAIL=...` & `SEED_SUPER_ADMIN_PASSWORD=...`
+- `SEED_ADMIN_EMAIL=...` & `SEED_ADMIN_PASSWORD=...`
 
-### Step 5: Seed Database Indexes & Initial Super Admin
-Enter the virtual environment shown at the top of cPanel's Node.js App page via **cPanel Terminal** (or SSH) and run once:
+### Step 5: Install Production Runtime Dependencies & Seed
+If deploying pre-built files via **GitHub Actions FTP** (`node_modules` is excluded for fast ~1-2 min uploads), run once in **cPanel Terminal** (inside the Node.js virtual environment, and repeat only when `package.json` dependencies change):
+```bash
+npm run install:prod
+```
+
+Then seed MongoDB Atlas production indexes + initial `super_admin` once:
 ```bash
 npm run seed
 ```

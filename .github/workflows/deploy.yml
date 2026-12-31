@@ -17,6 +17,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
 
       - name: Install, Test & Build Backend
         working-directory: backend
@@ -25,7 +29,6 @@ jobs:
           npm run typecheck
           npm run test
           npm run build
-          npm prune --omit=dev
 
       - name: Install & Build Frontend (Same-Origin Single-App)
         working-directory: frontend
@@ -38,7 +41,12 @@ jobs:
           npm ci
           npm run typecheck
           npm run build
-          npm prune --omit=dev
+
+      - name: Prepare Passenger restart trigger
+        if: ${{ vars.ENABLE_FTP_DEPLOY == 'true' }}
+        run: |
+          mkdir -p tmp
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > tmp/restart.txt
 
       - name: Deploy Combined App to cPanel via FTP/FTPS
         if: ${{ vars.ENABLE_FTP_DEPLOY == 'true' }}
@@ -52,8 +60,15 @@ jobs:
           exclude: |
             **/.git*
             .github/**
+            .cpanel.yml
             docs/**
             backend/src/**
+            backend/tmp/**
+            backend/vitest.config.mjs
+            backend/eslint.config.mjs
+            frontend/.next/cache/**
+            frontend/.next/trace
+            **/*.tsbuildinfo
+            **/*.map
             **/.env*
-            tmp/**
             **/node_modules/**
