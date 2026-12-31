@@ -4,7 +4,8 @@ import { env } from '../config/env';
  * Triggers Next.js On-Demand ISR Revalidation without blocking the CMS response.
  */
 export function triggerIsrRevalidation(paths: string[] = ['/']): void {
-  const url = `${env.FRONTEND_URL.replace(/\/$/, '')}/api/revalidate`;
+  const baseUrl = (process.env.INTERNAL_API_ORIGIN || env.FRONTEND_URL).replace(/\/$/, '');
+  const url = `${baseUrl}/api/revalidate`;
 
   fetch(url, {
     method: 'POST',

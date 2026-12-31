@@ -7,7 +7,7 @@
     "install:prod": "npm --prefix backend ci --omit=dev && npm --prefix frontend ci --omit=dev",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
     "prune": "npm --prefix backend prune --omit=dev && npm --prefix frontend prune --omit=dev",
-    "seed": "npm --prefix backend run seed",
+    "seed": "node backend/dist/scripts/seed.js",
     "start": "node server.js"
   },
   "engines": {

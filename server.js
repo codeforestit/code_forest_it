@@ -8,7 +8,21 @@ if (!process.env.NODE_ENV) {
 }
 
 // 1. Load environment variables from root .env or backend/.env (cPanel UI vars take priority)
-const dotenv = require(path.join(__dirname, 'backend', 'node_modules', 'dotenv'));
+const dotenvPath = path.join(__dirname, 'backend', 'node_modules', 'dotenv');
+const nextPath = path.join(__dirname, 'frontend', 'node_modules', 'next');
+const backendAppPath = path.join(__dirname, 'backend', 'dist', 'app.js');
+const frontendBuildIdPath = path.join(__dirname, 'frontend', '.next', 'BUILD_ID');
+
+if (!fs.existsSync(dotenvPath) || !fs.existsSync(nextPath)) {
+  console.error('❌ Dependencies missing on server. Run `npm run install:prod` in cPanel Terminal first.');
+  process.exit(1);
+}
+if (!fs.existsSync(backendAppPath) || !fs.existsSync(frontendBuildIdPath)) {
+  console.error('❌ Build artifacts missing (backend/dist or frontend/.next). Run `npm run build` or redeploy.');
+  process.exit(1);
+}
+
+const dotenv = require(dotenvPath);
 const rootEnvPath = path.join(__dirname, '.env');
 const backendEnvPath = path.join(__dirname, 'backend', '.env');
 if (fs.existsSync(rootEnvPath)) {
@@ -17,7 +31,7 @@ if (fs.existsSync(rootEnvPath)) {
   dotenv.config({ path: backendEnvPath });
 }
 
-const next = require(path.join(__dirname, 'frontend', 'node_modules', 'next'));
+const next = require(nextPath);
 const { createApp } = require('./backend/dist/app');
 const { connectDB, disconnectDB, getDbStatus } = require('./backend/dist/config/db');
 const { notificationService } = require('./backend/dist/services/notification.service');
@@ -107,6 +121,10 @@ const server = createServer(async (req, res) => {
 
 // Listen immediately so cPanel Phusion Passenger binds cleanly without startup timeouts
 server.listen(port, () => {
+  const addr = server.address();
+  if (addr && typeof addr === 'object' && addr.port) {
+    process.env.INTERNAL_API_ORIGIN = `http://127.0.0.1:${addr.port}`;
+  }
   console.log(`🚀 Code Forest IT (Combined App) listening on port ${port} (${process.env.NODE_ENV})`);
 });
 

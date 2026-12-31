@@ -8,8 +8,34 @@ import { requestIdMiddleware } from './middlewares/requestId';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
 import { v1Router } from './routes';
 
+function buildAllowedOrigins(): Set<string> {
+  const origins = new Set<string>();
+  const addWithWwwVariants = (rawUrl: string) => {
+    try {
+      const parsed = new URL(rawUrl.trim());
+      origins.add(parsed.origin);
+      if (parsed.hostname.startsWith('www.')) {
+        origins.add(`${parsed.protocol}//${parsed.hostname.slice(4)}${parsed.port ? `:${parsed.port}` : ''}`);
+      } else if (parsed.hostname !== 'localhost' && !/^\d+\.\d+\.\d+\.\d+$/.test(parsed.hostname)) {
+        origins.add(`${parsed.protocol}//www.${parsed.hostname}${parsed.port ? `:${parsed.port}` : ''}`);
+      }
+    } catch {
+      // Ignore malformed origin entries
+    }
+  };
+
+  addWithWwwVariants(env.FRONTEND_URL);
+  if (env.CORS_ORIGINS) {
+    for (const item of env.CORS_ORIGINS.split(',')) {
+      if (item.trim()) addWithWwwVariants(item);
+    }
+  }
+  return origins;
+}
+
 export function createApp() {
   const app = express();
+  const allowedOrigins = buildAllowedOrigins();
 
   // Required for cPanel Apache/Nginx Phusion Passenger to expose real client IP
   app.set('trust proxy', 1);
@@ -18,7 +44,12 @@ export function createApp() {
   app.use(helmet());
   app.use(
     cors({
-      origin: env.FRONTEND_URL,
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.has(origin)) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
       credentials: true,
     }),
   );

@@ -43,8 +43,17 @@ export function getApiBaseUrl(): string {
     return configured;
   }
   const relativePath = configured && configured.startsWith('/') ? configured : '/api/v1';
-  const port = process.env.PORT || '3000';
-  return `http://127.0.0.1:${port}${relativePath}`;
+  if (process.env.INTERNAL_API_ORIGIN) {
+    return `${process.env.INTERNAL_API_ORIGIN}${relativePath}`;
+  }
+  if (process.env.PORT && /^\d+$/.test(process.env.PORT)) {
+    return `http://127.0.0.1:${process.env.PORT}${relativePath}`;
+  }
+  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || process.env.FRONTEND_URL || 'http://127.0.0.1:3000').replace(
+    /\/$/,
+    '',
+  );
+  return `${siteBase}${relativePath}`;
 }
 
 export const API_BASE_URL = getApiBaseUrl();
@@ -60,6 +69,7 @@ export interface PublicSiteSettings {
   heroSubtitle: string;
   whatsappUrl: string;
   contactEmail: string;
+  turnstileSiteKey?: string;
   socialLinks: {
     facebook?: string;
     linkedin?: string;

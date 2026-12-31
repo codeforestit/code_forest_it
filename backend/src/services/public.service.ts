@@ -58,6 +58,7 @@ export class PublicService {
         heroSubtitle: '',
         whatsappUrl: '',
         contactEmail: '',
+        turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '',
         socialLinks: {},
         defaultSeo: { metaTitle: '', metaDescription: '' },
         header: {
@@ -82,6 +83,7 @@ export class PublicService {
       heroSubtitle: localizeText(settings.heroSubtitle, locale),
       whatsappUrl: settings.whatsappUrl,
       contactEmail: settings.contactEmail,
+      turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '',
       socialLinks: settings.socialLinks,
       defaultSeo: {
         metaTitle: localizeText(settings.defaultSeo?.metaTitle, locale),

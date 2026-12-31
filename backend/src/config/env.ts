@@ -1,7 +1,19 @@
+import fs from 'fs';
+import path from 'path';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
-dotenv.config();
+if (process.env.NODE_ENV !== 'test') {
+  const rootEnvPath = path.resolve(__dirname, '../../../.env');
+  const backendEnvPath = path.resolve(__dirname, '../../.env');
+  if (fs.existsSync(rootEnvPath)) {
+    dotenv.config({ path: rootEnvPath });
+  } else if (fs.existsSync(backendEnvPath)) {
+    dotenv.config({ path: backendEnvPath });
+  } else {
+    dotenv.config();
+  }
+}
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -13,6 +25,7 @@ const envSchema = z.object({
   COOKIE_DOMAIN: z.string().optional().default(''),
 
   FRONTEND_URL: z.string().url('FRONTEND_URL must be a valid URL'),
+  CORS_ORIGINS: z.string().optional(),
   REVALIDATE_SECRET: z.string().min(8, 'REVALIDATE_SECRET is required'),
   CRON_SECRET: z.string().min(8).optional(),
 
