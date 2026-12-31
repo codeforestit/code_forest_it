@@ -1,9 +1,11 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/<CPANEL_USER>/code-forest-it
-    - /bin/mkdir -p $DEPLOYPATH/backend/tmp $DEPLOYPATH/frontend/tmp
+    - export DEPLOYPATH=$HOME/code-forest-it
+    - /bin/mkdir -p $DEPLOYPATH/tmp $DEPLOYPATH/backend $DEPLOYPATH/frontend
+    - /bin/cp server.js package.json $DEPLOYPATH/
     - /bin/cp -R backend/* $DEPLOYPATH/backend/
     - /bin/cp -R frontend/* $DEPLOYPATH/frontend/
-    - cd $DEPLOYPATH/backend && npm ci && npm run build && npm prune --omit=dev && touch tmp/restart.txt
-    - cd $DEPLOYPATH/frontend && npm ci && NODE_OPTIONS="--max-old-space-size=1024" npm run build && touch tmp/restart.txt
+    - cd $DEPLOYPATH/backend && npm ci && npm run build && npm prune --omit=dev
+    - cd $DEPLOYPATH/frontend && npm ci && NEXT_PUBLIC_API_URL=/api/v1 NODE_OPTIONS="--max-old-space-size=1024" npm run build && npm prune --omit=dev
+    - /usr/bin/touch $DEPLOYPATH/tmp/restart.txt

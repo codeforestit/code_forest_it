@@ -34,8 +34,20 @@ export class ApiClientError extends Error {
   }
 }
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+export function getApiBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (typeof window !== 'undefined') {
+    return configured || '/api/v1';
+  }
+  if (configured && /^https?:\/\//i.test(configured)) {
+    return configured;
+  }
+  const relativePath = configured && configured.startsWith('/') ? configured : '/api/v1';
+  const port = process.env.PORT || '3000';
+  return `http://127.0.0.1:${port}${relativePath}`;
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 export interface PublicNavLink {
   label: string;
@@ -47,7 +59,6 @@ export interface PublicSiteSettings {
   heroTitle: string;
   heroSubtitle: string;
   whatsappUrl: string;
-  calendlyUrl: string;
   contactEmail: string;
   socialLinks: {
     facebook?: string;
@@ -105,7 +116,7 @@ async function request<T>(
   options: RequestInit & { next?: { revalidate?: number; tags?: string[] } } = {},
   isAdmin = false,
 ): Promise<ApiEnvelope<T>> {
-  const url = `${API_BASE_URL}${path}`;
+  const url = `${getApiBaseUrl()}${path}`;
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
 
   const res = await fetch(url, {

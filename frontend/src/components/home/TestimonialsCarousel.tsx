@@ -25,7 +25,7 @@ const DEFAULT_TESTIMONIALS: TestimonialEntry[] = [
     name: 'Sarah L.',
     role: 'Operations Lead, FinScale UK',
     quote:
-      'Working with this team was an absolute pleasure. They focused on measurable ROI from day one—automating our Calendly-to-CRM pipeline and saving 22 hours every week.',
+      'Working with this team was an absolute pleasure. They focused on measurable ROI from day one—automating our booking-to-CRM pipeline and saving 22 hours every week.',
     initials: 'SL',
   },
   {

@@ -1,9 +1,10 @@
-name: Deploy to cPanel Shared Hosting
+name: Build & Deploy Combined App to cPanel
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
@@ -24,50 +25,23 @@ jobs:
           npm run typecheck
           npm run test
           npm run build
+          npm prune --omit=dev
 
-      - name: Install & Build Frontend
+      - name: Install & Build Frontend (Same-Origin Single-App)
         working-directory: frontend
         env:
-          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
-          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
-          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
-          NEXT_PUBLIC_PROTOTYPE_HOST: ${{ secrets.NEXT_PUBLIC_PROTOTYPE_HOST }}
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || '/api/v1' }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://codeforestit.com' }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA' }}
+          NEXT_PUBLIC_PROTOTYPE_HOST: ${{ secrets.NEXT_PUBLIC_PROTOTYPE_HOST || 'https://demo.codeforestit.com' }}
         run: |
           npm ci
           npm run typecheck
           npm run build
+          npm prune --omit=dev
 
-      - name: Deploy Backend via FTP/FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.CPANEL_FTP_HOST }}
-          username: ${{ secrets.CPANEL_FTP_USER }}
-          password: ${{ secrets.CPANEL_FTP_PASS }}
-          local-dir: ./backend/
-          server-dir: /code-forest-it/backend/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            src/**
-            .env*
-
-      - name: Deploy Frontend via FTP/FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.CPANEL_FTP_HOST }}
-          username: ${{ secrets.CPANEL_FTP_USER }}
-          password: ${{ secrets.CPANEL_FTP_PASS }}
-          local-dir: ./frontend/
-          server-dir: /code-forest-it/frontend/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            .next/cache/**
-            .env*
-
-      - name: Deploy root server.js via FTP/FTPS
+      - name: Deploy Combined App to cPanel via FTP/FTPS
+        if: ${{ vars.ENABLE_FTP_DEPLOY == 'true' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.CPANEL_FTP_HOST }}
@@ -77,8 +51,8 @@ jobs:
           server-dir: /code-forest-it/
           exclude: |
             **/.git*
-            **/.git*/**
-            **/node_modules/**
-            backend/**
-            frontend/**
-            .env*
+            .github/**
+            docs/**
+            backend/src/**
+            **/.env*
+            tmp/**

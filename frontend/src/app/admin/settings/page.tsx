@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Calendar, Globe, Languages, Mail, MessageCircle, Sparkles } from 'lucide-react';
+import { Globe, Languages, Mail, MessageCircle, Sparkles } from 'lucide-react';
 import { NextInput, NextTextarea } from '@/components/ui/NextFields';
 import { adminApi, ApiClientError, publicApi } from '@/lib/api';
 
@@ -12,7 +12,6 @@ export default function AdminSettingsPage() {
   const [heroSubEn, setHeroSubEn] = useState('');
   const [heroSubBn, setHeroSubBn] = useState('');
   const [whatsappUrl, setWhatsappUrl] = useState('');
-  const [calendlyUrl, setCalendlyUrl] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
@@ -25,7 +24,6 @@ export default function AdminSettingsPage() {
           setHeroEn(enRes.value.data.heroTitle || '');
           setHeroSubEn(enRes.value.data.heroSubtitle || '');
           setWhatsappUrl(enRes.value.data.whatsappUrl || '');
-          setCalendlyUrl(enRes.value.data.calendlyUrl || '');
           setContactEmail(enRes.value.data.contactEmail || '');
         }
         if (bnRes.status === 'fulfilled' && bnRes.value.data) {
@@ -46,7 +44,6 @@ export default function AdminSettingsPage() {
         heroTitle: { en: heroEn, bn: heroBn },
         heroSubtitle: { en: heroSubEn, bn: heroSubBn },
         whatsappUrl,
-        calendlyUrl,
         contactEmail,
       });
       setMsg('Global Home & SEO settings saved and live site revalidated.');
@@ -66,8 +63,7 @@ export default function AdminSettingsPage() {
           </span>
           <h1 className="mt-2 text-2xl font-bold text-white">Site, Hero & Conversion Links</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Edit bilingual EN/BN Hero messaging, floating WhatsApp link, Calendly URL, and contact
-            email.
+            Edit bilingual EN/BN Hero messaging, floating WhatsApp link, and contact email.
           </p>
         </div>
 
@@ -170,23 +166,14 @@ export default function AdminSettingsPage() {
             startIcon={<MessageCircle className="h-4 w-4" />}
           />
           <NextInput
-            label="Calendly Embed URL"
-            type="url"
-            value={calendlyUrl}
-            onChange={(e) => setCalendlyUrl(e.target.value)}
-            placeholder="https://calendly.com/codeforestit/discovery"
-            startIcon={<Calendar className="h-4 w-4" />}
+            label="Contact Email"
+            type="email"
+            value={contactEmail}
+            onChange={(e) => setContactEmail(e.target.value)}
+            placeholder="hello@codeforestit.com"
+            startIcon={<Mail className="h-4 w-4" />}
           />
         </div>
-
-        <NextInput
-          label="Contact Email"
-          type="email"
-          value={contactEmail}
-          onChange={(e) => setContactEmail(e.target.value)}
-          placeholder="hello@codeforestit.com"
-          startIcon={<Mail className="h-4 w-4" />}
-        />
 
         <div className="flex items-center justify-end border-t border-blue-500/15 pt-4">
           <button

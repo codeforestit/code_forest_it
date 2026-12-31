@@ -3,7 +3,6 @@ import { Document, Schema, Types, model } from 'mongoose';
 export type LeadType =
   | 'service_quote'
   | 'discovery_booking'
-  | 'calendly_booking'
   | 'support'
   | 'whatsapp_manual';
 export type LeadMarket = 'BD' | 'Foreign';
@@ -58,7 +57,7 @@ const LeadSchema = new Schema<ILead>(
     type: {
       type: String,
       required: true,
-      enum: ['service_quote', 'discovery_booking', 'calendly_booking', 'support', 'whatsapp_manual'],
+      enum: ['service_quote', 'discovery_booking', 'support', 'whatsapp_manual'],
     },
     market: { type: String, required: true, enum: ['BD', 'Foreign'] },
     name: { type: String, required: true, trim: true },

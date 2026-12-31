@@ -1,10 +1,12 @@
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import { connectDB, disconnectDB } from '../config/db';
 import { SiteSettings } from '../models/SiteSettings';
 import { User } from '../models/User';
 
 async function seed() {
   await connectDB();
+  await mongoose.syncIndexes();
 
   const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@codeforestit.com';
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'ChangeMe123!';
@@ -38,7 +40,6 @@ async function seed() {
         bn: 'ওয়েব, অ্যান্ড্রয়েড ও আইওএস-এ প্রোডাক্টাইজড সার্ভিস, কাস্টম সফটওয়্যার এবং SaaS সমাধান।',
       },
       whatsappUrl: 'https://wa.me/8801700000000',
-      calendlyUrl: 'https://calendly.com/codeforestit/discovery',
       contactEmail: 'hello@codeforestit.com',
       socialLinks: {
         facebook: 'https://facebook.com/codeforestit',

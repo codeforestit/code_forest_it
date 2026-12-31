@@ -36,7 +36,7 @@ const CAPABILITIES = [
   {
     id: 'payments',
     title: 'bKash, SSLCommerz, Stripe & Courier Sync',
-    desc: 'Seamless local & international payment gateways paired with 1-click Steadfast, Pathao, and Calendly integrations.',
+    desc: 'Seamless local & international payment gateways paired with 1-click Steadfast, Pathao, and custom booking integrations.',
     metric: 'BDT ৳ & USD $ Ready',
     icon: CreditCard,
   },

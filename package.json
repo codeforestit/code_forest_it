@@ -1,9 +1,15 @@
 {
-    "name": "code-forest-it-combined",
-    "version": "1.0.0",
-    "private": true,
-    "scripts": {
-        "postinstall": "npm --prefix backend install --omit=dev && npm --prefix frontend install --omit=dev",
-        "start": "node server.js"
-    }
+  "name": "code-forest-it-combined",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "prune": "npm --prefix backend prune --omit=dev && npm --prefix frontend prune --omit=dev",
+    "seed": "npm --prefix backend run seed",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
 }

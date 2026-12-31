@@ -24,7 +24,7 @@ export function createApp() {
   );
   app.use(cookieParser());
 
-  // Preserve rawBody for Calendly webhook HMAC signature verification
+  // Preserve rawBody for signed request verification if needed
   app.use(
     express.json({
       limit: '1mb',

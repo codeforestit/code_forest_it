@@ -11,12 +11,10 @@ import { publicRoutes } from './public.routes';
 import { securityRoutes } from './security.routes';
 import { siteSettingsRoutes } from './siteSettings.routes';
 import { userRoutes } from './user.routes';
-import { webhookRoutes } from './webhook.routes';
 
 const router = Router();
 
 router.use('/public', publicRoutes);
-router.use('/webhooks', webhookRoutes);
 router.use('/internal', internalRoutes);
 router.use('/auth', authRoutes);
 router.use('/admin', dashboardRoutes);

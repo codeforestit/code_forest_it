@@ -5,7 +5,6 @@ process.env.FRONTEND_URL = 'http://localhost:3000';
 process.env.REVALIDATE_SECRET = 'test_revalidate_secret';
 process.env.CRON_SECRET = 'test_cron_secret';
 process.env.TURNSTILE_SECRET_KEY = 'test_turnstile_secret';
-process.env.CALENDLY_WEBHOOK_SECRET = 'test_calendly_secret';
 process.env.CLOUDINARY_URL = 'cloudinary://123456:abcdef@demo';
 process.env.SMTP_HOST = 'mail.test.local';
 process.env.SMTP_PORT = '465';

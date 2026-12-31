@@ -1,49 +1,73 @@
+const fs = require('fs');
+const path = require('path');
 const { createServer } = require('http');
 const { parse } = require('url');
-const next = require('next');
-const path = require('path');
 
-const dev = false;
-const port = process.env.PORT || 3000;
+if (!process.env.NODE_ENV) {
+  process.env.NODE_ENV = 'production';
+}
 
-// 1. Apnar Express Backend load korun
+// 1. Load environment variables from root .env or backend/.env (cPanel UI vars take priority)
+const dotenv = require(path.join(__dirname, 'backend', 'node_modules', 'dotenv'));
+const rootEnvPath = path.join(__dirname, '.env');
+const backendEnvPath = path.join(__dirname, 'backend', '.env');
+if (fs.existsSync(rootEnvPath)) {
+  dotenv.config({ path: rootEnvPath });
+} else if (fs.existsSync(backendEnvPath)) {
+  dotenv.config({ path: backendEnvPath });
+}
+
+const next = require(path.join(__dirname, 'frontend', 'node_modules', 'next'));
 const { createApp } = require('./backend/dist/app');
-const db = require('./backend/dist/config/db');
-const expressApp = createApp();
+const { connectDB, disconnectDB } = require('./backend/dist/config/db');
+const { notificationService } = require('./backend/dist/services/notification.service');
 
-// 2. Apnar Next.js Frontend load korun
+const dev = process.env.NODE_ENV !== 'production';
+const port = Number(process.env.PORT) || 3000;
+
+const expressApp = createApp();
 const nextApp = next({
-    dev,
-    dir: path.join(__dirname, 'frontend'),
+  dev,
+  dir: path.join(__dirname, 'frontend'),
 });
 const handle = nextApp.getRequestHandler();
 
 async function start() {
-    // MongoDB connect (function name jodi connectDB / connectDb hoy)
-    const connectFn = db.connectDB || db.connectDb || db.default;
-    if (typeof connectFn === 'function') {
-        await connectFn();
+  await connectDB();
+  await nextApp.prepare();
+
+  const server = createServer((req, res) => {
+    const parsedUrl = parse(req.url || '/', true);
+    const pathname = parsedUrl.pathname || '/';
+
+    // Route Express API & health check
+    if (pathname.startsWith('/api/v1') || pathname === '/health') {
+      return expressApp(req, res);
     }
 
-    await nextApp.prepare();
+    // Route all public pages, /admin, /api/revalidate, and static assets to Next.js
+    return handle(req, res, parsedUrl);
+  });
 
-    createServer((req, res) => {
-        const parsedUrl = parse(req.url, true);
-        const pathname = parsedUrl.pathname || '';
+  server.listen(port, () => {
+    console.log(`🚀 Code Forest IT (Combined App) ready on port ${port} (${process.env.NODE_ENV})`);
+    notificationService.startOutboxWorker(60_000);
+  });
 
-        // /api/v1 ebong /health Backend handle korbe
-        if (pathname.startsWith('/api/v1') || pathname === '/health') {
-            return expressApp(req, res);
-        }
-
-        // Baki shob page Next.js handle korbe
-        return handle(req, res, parsedUrl);
-    }).listen(port, () => {
-        console.log(`> Server ready on port ${port}`);
+  const shutdown = async (signal) => {
+    console.log(`\n${signal} received. Shutting down gracefully...`);
+    notificationService.stopOutboxWorker();
+    server.close(async () => {
+      await disconnectDB();
+      process.exit(0);
     });
+  };
+
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
 start().catch((err) => {
-    console.error('Server start error:', err);
-    process.exit(1);
+  console.error('❌ Combined server start error:', err);
+  process.exit(1);
 });

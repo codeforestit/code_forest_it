@@ -9,7 +9,7 @@ const FALLBACK_LEGAL: Record<string, PublicCmsItem> = {
     slug: 'privacy-policy',
     title: 'Privacy Policy',
     summary: 'How Code Forest IT collects, protects, and processes client inquiry data.',
-    body: '<p>Code Forest IT collects only the contact and project details you voluntarily submit via our forms or Calendly scheduler. We never sell client data to third parties.</p>',
+    body: '<p>Code Forest IT collects only the contact and project details you voluntarily submit via our forms or discovery call scheduler. We never sell client data to third parties.</p>',
   },
   'terms-of-service': {
     id: 'l2',

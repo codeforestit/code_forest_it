@@ -91,7 +91,6 @@ export const updateSiteSettingsSchema = z.object({
   heroTitle: bilingualOptionalSchema.optional(),
   heroSubtitle: bilingualOptionalSchema.optional(),
   whatsappUrl: z.string().trim().optional(),
-  calendlyUrl: z.string().trim().optional(),
   contactEmail: z.string().email().trim().optional().or(z.literal('')),
   socialLinks: z
     .object({

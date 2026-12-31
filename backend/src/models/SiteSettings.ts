@@ -12,7 +12,6 @@ export interface ISiteSettings extends Document {
   heroTitle: BilingualText;
   heroSubtitle: BilingualText;
   whatsappUrl: string;
-  calendlyUrl: string;
   contactEmail: string;
   socialLinks: {
     facebook?: string;
@@ -56,7 +55,6 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     heroTitle: { type: OptionalBilingualTextSchema, default: () => ({ en: '', bn: '' }) },
     heroSubtitle: { type: OptionalBilingualTextSchema, default: () => ({ en: '', bn: '' }) },
     whatsappUrl: { type: String, default: '', trim: true },
-    calendlyUrl: { type: String, default: '', trim: true },
     contactEmail: { type: String, default: '', trim: true, lowercase: true },
     socialLinks: {
       facebook: { type: String, default: '', trim: true },

@@ -9,7 +9,7 @@ export const listLeadsQuerySchema = z.object({
     .enum(['new', 'contacted', 'proposal_sent', 'won', 'lost', 'open', 'in_progress', 'resolved'])
     .optional(),
   type: z
-    .enum(['service_quote', 'discovery_booking', 'calendly_booking', 'support', 'whatsapp_manual'])
+    .enum(['service_quote', 'discovery_booking', 'support', 'whatsapp_manual'])
     .optional(),
   search: z.string().max(100).trim().optional(),
   page: z.coerce.number().int().min(1).optional().default(1),

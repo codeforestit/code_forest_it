@@ -13,7 +13,6 @@ const FALLBACK_SETTINGS: PublicSiteSettings = {
   heroTitle: 'Software Built for Measurable Business ROI',
   heroSubtitle: '',
   whatsappUrl: 'https://wa.me/8801700000000',
-  calendlyUrl: 'https://calendly.com/codeforestit/discovery',
   contactEmail: 'hello@codeforestit.com',
   socialLinks: {},
   defaultSeo: { metaTitle: '', metaDescription: '' },

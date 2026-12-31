@@ -147,7 +147,7 @@ export function InquiryForm({ mode, defaultService = '' }: InquiryFormProps) {
           onChange={setMarket}
           options={[
             { value: 'BD', label: 'Bangladesh (Local)', hint: 'BDT ৳ & WhatsApp' },
-            { value: 'Foreign', label: 'Global / International', hint: 'USD $ & Calendly' },
+            { value: 'Foreign', label: 'Global / International', hint: 'USD $ & Discovery Call' },
           ]}
         />
 

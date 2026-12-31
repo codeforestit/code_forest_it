@@ -50,7 +50,7 @@ const FALLBACK_CASES: PublicCmsItem[] = [
     slug: 'uk-saas-crm-automation',
     title: 'Cross-Border SaaS Billing & Automated CRM Portal',
     summary:
-      'Problem: Fragmented Stripe invoicing, Calendly leads, and manual onboarding. Solution: Unified SaaS Portal + Automated Lead-to-Invoice Pipeline.',
+      'Problem: Fragmented Stripe invoicing, booking leads, and manual onboarding. Solution: Unified SaaS Portal + Automated Lead-to-Invoice Pipeline.',
     body: '',
     roiMetrics: [
       { label: 'Ops Saved', value: '22 hrs/week' },

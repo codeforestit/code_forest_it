@@ -119,7 +119,7 @@ export default function AdminLeadsPage() {
         <div>
           <h1 className="text-2xl font-bold text-white">Mini-CRM Unified Inbox</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Track quote requests, Calendly bookings, Support tickets, and WhatsApp leads.
+            Track quote requests, Discovery call bookings, Support tickets, and WhatsApp leads.
           </p>
         </div>
         <button
@@ -153,7 +153,6 @@ export default function AdminLeadsPage() {
             { value: '', label: 'All Types' },
             { value: 'service_quote', label: 'Service Quote' },
             { value: 'discovery_booking', label: 'Discovery Booking' },
-            { value: 'calendly_booking', label: 'Calendly Booking' },
             { value: 'support', label: 'Support Ticket' },
             { value: 'whatsapp_manual', label: 'WhatsApp Manual' },
           ]}

@@ -1,106 +1,92 @@
-# cPanel Shared Hosting + GitHub Deployment Guide: Code Forest IT
+# cPanel Shared Hosting Deployment Guide (Option A — Single Node.js App)
 
-**Target Environment:** cPanel Shared Hosting (CloudLinux Node.js Selector / Phusion Passenger)  
-**Deployment Source:** GitHub Monorepo (`backend/` + `frontend/`)
+This guide covers deploying **Code Forest IT** as a **single combined Node.js application** (`server.js` at the repository root) on cPanel Shared Hosting (Phusion Passenger). Using one Node.js application minimizes RAM/CPU overhead, serves Next.js + Express API from the same domain (avoiding cross-origin cookie headaches), and runs seamlessly on standard Node.js Selector plans.
 
 ---
 
-## 1. Monorepo Structure (cPanel-Ready)
+## 1. Architecture Overview
 
-```text
-code-forest-it/
-├── backend/                 # Express.js Layered Monolith -> api.yourdomain.com
-│   ├── server.js            # Passenger entrypoint (loads dist/server.js)
-│   ├── tmp/restart.txt      # Touch to restart Express Passenger app
-│   ├── src/
-│   └── package.json
-├── frontend/                # Next.js App Router -> yourdomain.com
-│   ├── server.js            # Passenger entrypoint (custom Next.js server)
-│   ├── tmp/restart.txt      # Touch to restart Next.js Passenger app
-│   ├── src/
-│   └── package.json
-├── .cpanel.yml              # cPanel Git™ Version Control deployment tasks
-└── .github/workflows/       # Optional GitHub Actions CI/CD (recommended for low-RAM cPanel)
+- **Entrypoint:** [`server.js`](../server.js) at the monorepo root
+- **Routing:**
+  - `/health` and `/api/v1/*` -> Express backend (`backend/dist/app.js`)
+  - All other routes (`/en/*`, `/bn/*`, `/admin/*`, `/_next/*`, `/api/revalidate`) -> Next.js frontend (`frontend/.next`)
+- **Database:** MongoDB Atlas (M0 free tier or dedicated cluster)
+- **Media:** Cloudinary (or Cloudflare R2)
+- **Email:** cPanel SMTP (`mail.yourdomain.com`) + non-blocking Email Outbox worker (plus optional cPanel Cron trigger)
+
+---
+
+## 2. Step-by-Step cPanel Setup
+
+### Step 1: Create Email & Prepare MongoDB Atlas
+1. In **cPanel -> Email Accounts**, create your sender email (e.g. `noreply@yourdomain.com`).
+2. In **MongoDB Atlas -> Network Access**, whitelist your cPanel server's outbound IP (or temporarily `0.0.0.0/0` if shared hosting uses rotating outbound IPs).
+3. Ensure your `MONGODB_URI` includes the database name before query parameters, e.g.:
+   `mongodb+srv://user:pass@cluster.mongodb.net/code_forest_it?retryWrites=true&w=majority`
+
+### Step 2: Deploy Code via Git Version Control (or FTP/ZIP)
+1. In **cPanel -> Git™ Version Control**, clone this repository to a folder outside `public_html` (for example `/home/<cpanel_user>/repositories/code_forest_it`).
+2. `.cpanel.yml` automatically deploys the single-app bundle into `$HOME/code-forest-it`:
+   - Installs dependencies across root, `backend/`, and `frontend/`
+   - Compiles TypeScript (`backend/dist`)
+   - Builds Next.js (`frontend/.next`) with `NEXT_PUBLIC_API_URL=/api/v1`
+   - Prunes devDependencies to keep disk & RAM usage low
+   - Touches `$HOME/code-forest-it/tmp/restart.txt`
+
+> Note: If cPanel shared RAM is very low (1 GB), you can also build locally or via GitHub Actions and upload the built artifacts instead of running `next build` on cPanel.
+
+### Step 3: Create the Single Node.js App in cPanel
+1. Open **cPanel -> Setup Node.js App -> Create Application**.
+2. Configure:
+   - **Node.js version:** `20.x` (or `22.x`)
+   - **Application mode:** `Production`
+   - **Application root:** `code-forest-it` (or wherever your deployed folder lives)
+   - **Application URL:** `yourdomain.com` (select your primary domain)
+   - **Application startup file:** `server.js`
+3. Click **Create**.
+
+### Step 4: Set Environment Variables
+Copy values from [`.env.example`](../.env.example) into cPanel Node.js App **Environment Variables** (or upload a root `.env` file inside `code-forest-it/.env`). Required values:
+- `NODE_ENV=production`
+- `MONGODB_URI=...` (must include database name!)
+- `JWT_ACCESS_SECRET=...` (64-char random hex)
+- `JWT_REFRESH_SECRET=...` (different 64-char random hex)
+- `FRONTEND_URL=https://yourdomain.com`
+- `NEXT_PUBLIC_SITE_URL=https://yourdomain.com`
+- `NEXT_PUBLIC_API_URL=/api/v1`
+- `CORS_ORIGINS=https://yourdomain.com,https://www.yourdomain.com`
+- `COOKIE_DOMAIN=` (leave empty for same-origin single app, or `.yourdomain.com` if sharing across subdomains)
+- `REVALIDATE_SECRET=...` (random secret string)
+- `CRON_SECRET=...` (random secret string)
+- `SMTP_HOST=mail.yourdomain.com`
+- `SMTP_PORT=465`
+- `SMTP_USER=noreply@yourdomain.com`
+- `SMTP_PASS=<cpanel_email_password>`
+- `SMTP_FROM=Code Forest IT <noreply@yourdomain.com>`
+- `CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>` (do NOT duplicate `CLOUDINARY_URL=` inside the value)
+- `TURNSTILE_SECRET_KEY=...` & `NEXT_PUBLIC_TURNSTILE_SITE_KEY=...`
+- `SEED_SUPER_ADMIN_EMAIL=...` & `SEED_SUPER_ADMIN_PASSWORD=...`
+
+### Step 5: Seed Database Indexes & Initial Super Admin
+Enter the virtual environment shown at the top of cPanel's Node.js App page via **cPanel Terminal** (or SSH) and run once:
+```bash
+npm run seed
 ```
+This connects to MongoDB Atlas, syncs all production schema indexes (`mongoose.syncIndexes()`), and idempotently creates your initial `super_admin` user + default global `SiteSettings`.
+
+### Step 6: Restart & Verify
+1. Click **Restart** in cPanel -> Setup Node.js App.
+2. Verify:
+   - `https://yourdomain.com/health` returns `200 OK` with `"db": "connected"`
+   - `https://yourdomain.com/en` and `https://yourdomain.com/bn` render properly
+   - `https://yourdomain.com/admin/login` signs in with your seeded `super_admin` credentials
 
 ---
 
-## 2. Critical cPanel Shared Hosting Adjustments
+## 3. Optional cPanel Cron Job for Email Outbox Retries
 
-1. **Express `trust proxy` (Mandatory):**
-   * cPanel Apache/Nginx proxies requests to Node.js Passenger. Without `app.set('trust proxy', 1)`, `req.ip` will always be `127.0.0.1`, breaking `rateLimiter`, `ipBlockMiddleware`, and `SecurityEvent` IP logs.
-2. **Dynamic `PORT` via Phusion Passenger:**
-   * Both `backend/server.js` and `frontend/server.js` must listen on `process.env.PORT || <defaultPort>` and never hardcode ports.
-3. **Subdomain Cookie Sharing (`yourdomain.com` ↔ `api.yourdomain.com`):**
-   * Set `COOKIE_DOMAIN=.yourdomain.com` in production so `HttpOnly`, `Secure`, `SameSite=Lax` auth cookies work seamlessly across frontend and API subdomains.
-4. **Reliable `EmailOutbox` Retries on Shared Hosting:**
-   * Passenger may sleep idle Node.js processes. Expose `POST /api/v1/internal/cron/email-outbox` (protected by `CRON_SECRET` header) and schedule a **cPanel Cron Job** every 5 minutes:
-     ```bash
-     curl -s -X POST https://api.yourdomain.com/api/v1/internal/cron/email-outbox -H "x-cron-secret: YOUR_CRON_SECRET" > /dev/null
-     ```
-5. **Memory-Safe Next.js Builds:**
-   * Shared hosting often limits RAM (`1–2 GB`). Either:
-     * **Recommended:** Build `backend/` & `frontend/` in **GitHub Actions** and deploy compiled artifacts (`dist/`, `.next/`) to cPanel via SFTP/FTP (`SamKirkland/FTP-Deploy-Action`), **OR**
-     * **Direct cPanel Git™ Pull:** Run `NODE_OPTIONS="--max-old-space-size=1024" npm run build` in `.cpanel.yml` and trigger `touch tmp/restart.txt`.
+Phusion Passenger may sleep idle Node processes when there is low traffic. To guarantee pending `EmailOutbox` retries still send every 5 minutes, add a job in **cPanel -> Cron Jobs** (`*/5 * * * *`):
 
----
-
-## 3. Passenger Entrypoint Wrappers
-
-### `backend/server.js`
-```javascript
-// Phusion Passenger entrypoint for Express.js
-require('./dist/server.js');
+```bash
+curl -s -X POST "https://yourdomain.com/api/v1/internal/cron/email-outbox" -H "x-cron-secret: YOUR_CRON_SECRET" > /dev/null 2>&1
 ```
-
-### `frontend/server.js`
-```javascript
-const { createServer } = require('http');
-const { parse } = require('url');
-const next = require('next');
-
-const dev = process.env.NODE_ENV !== 'production';
-const app = next({ dev });
-const handle = app.getRequestHandler();
-const port = process.env.PORT || 3000;
-
-app.prepare().then(() => {
-  createServer((req, res) => {
-    const parsedUrl = parse(req.url, true);
-    handle(req, res, parsedUrl);
-  }).listen(port, () => {
-    console.log(`> Next.js ready on port ${port}`);
-  });
-});
-```
-
----
-
-## 4. `.cpanel.yml` (For cPanel Git™ Version Control)
-
-Place `.cpanel.yml` in the repository root. After pulling from GitHub in cPanel, click **Deploy HEAD Commit**:
-
-```yaml
----
-deployment:
-  tasks:
-    - export DEPLOYPATH=/home/<CPANEL_USER>/code-forest-it
-    - /bin/mkdir -p $DEPLOYPATH/backend/tmp $DEPLOYPATH/frontend/tmp
-    - /bin/cp -R backend/* $DEPLOYPATH/backend/
-    - /bin/cp -R frontend/* $DEPLOYPATH/frontend/
-    - cd $DEPLOYPATH/backend && npm ci --omit=dev && npm run build && touch tmp/restart.txt
-    - cd $DEPLOYPATH/frontend && npm ci && NODE_OPTIONS="--max-old-space-size=1024" npm run build && touch tmp/restart.txt
-```
-
----
-
-## 5. cPanel Setup Checklist
-
-1. **cPanel → Setup Node.js App (Backend):**
-   * App Root: `code-forest-it/backend` · App URL: `api.yourdomain.com` · Startup File: `server.js` · Node Version: `20.x`.
-   * Add all `backend` env vars (`MONGODB_URI`, `JWT_ACCESS_SECRET`, `COOKIE_DOMAIN=.yourdomain.com`, `CRON_SECRET`, etc.) in the cPanel UI.
-2. **cPanel → Setup Node.js App (Frontend):**
-   * App Root: `code-forest-it/frontend` · App URL: `yourdomain.com` · Startup File: `server.js` · Node Version: `20.x`.
-   * Add `NEXT_PUBLIC_API_URL=https://api.yourdomain.com/api/v1`, `REVALIDATE_SECRET`, etc.
-3. **SSL (AutoSSL):** Enable SSL on both `yourdomain.com` and `api.yourdomain.com`.
-4. **MongoDB Atlas Network Access:** Whitelist your cPanel server's outbound IP (or `0.0.0.0/0` if cPanel IP is dynamic, protected by strong Atlas user credentials).

@@ -49,8 +49,8 @@ const FALLBACK_CASE_MAP: Record<string, PublicCmsItem> = {
     slug: 'uk-saas-crm-automation',
     title: 'Cross-Border SaaS Billing & Automated CRM Portal',
     summary:
-      'Problem: Fragmented Stripe invoicing, Calendly leads, and manual onboarding. Solution: Unified SaaS Portal + Automated Lead-to-Invoice Pipeline.',
-    body: '<p><strong>Problem:</strong> A UK-based B2B service firm lost 22 hours/week manually syncing Calendly bookings, CRM spreadsheets, and recurring client invoices.</p><p><strong>Solution:</strong> Built a custom Next.js + Express.js client portal with automated Calendly webhook sync, RBAC team inbox, and recurring billing.</p><p><strong>Business ROI:</strong> Saved 22 hours/week in operations and cut lead response time under 5 minutes.</p>',
+      'Problem: Fragmented Stripe invoicing, booking leads, and manual onboarding. Solution: Unified SaaS Portal + Automated Lead-to-Invoice Pipeline.',
+    body: '<p><strong>Problem:</strong> A UK-based B2B service firm lost 22 hours/week manually syncing discovery bookings, CRM spreadsheets, and recurring client invoices.</p><p><strong>Solution:</strong> Built a custom Next.js + Express.js client portal with automated booking sync, RBAC team inbox, and recurring billing.</p><p><strong>Business ROI:</strong> Saved 22 hours/week in operations and cut lead response time under 5 minutes.</p>',
     roiMetrics: [
       { label: 'Ops Saved', value: '22 hrs/week' },
       { label: 'Lead Response', value: '< 5 mins' },

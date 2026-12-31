@@ -57,7 +57,6 @@ export class PublicService {
         heroTitle: '',
         heroSubtitle: '',
         whatsappUrl: '',
-        calendlyUrl: '',
         contactEmail: '',
         socialLinks: {},
         defaultSeo: { metaTitle: '', metaDescription: '' },
@@ -82,7 +81,6 @@ export class PublicService {
       heroTitle: localizeText(settings.heroTitle, locale),
       heroSubtitle: localizeText(settings.heroSubtitle, locale),
       whatsappUrl: settings.whatsappUrl,
-      calendlyUrl: settings.calendlyUrl,
       contactEmail: settings.contactEmail,
       socialLinks: settings.socialLinks,
       defaultSeo: {

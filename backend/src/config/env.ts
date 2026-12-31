@@ -17,7 +17,6 @@ const envSchema = z.object({
   CRON_SECRET: z.string().min(8).optional(),
 
   TURNSTILE_SECRET_KEY: z.string().min(1, 'TURNSTILE_SECRET_KEY is required'),
-  CALENDLY_WEBHOOK_SECRET: z.string().min(1, 'CALENDLY_WEBHOOK_SECRET is required'),
 
   // Media: Cloudinary URL or Cloudflare R2 keys
   CLOUDINARY_URL: z.string().optional(),

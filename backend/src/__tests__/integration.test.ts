@@ -1,5 +1,4 @@
 import bcrypt from 'bcryptjs';
-import crypto from 'crypto';
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import request from 'supertest';
@@ -142,49 +141,36 @@ describe('Code Forest IT Backend Integration Tests', () => {
     expect(secondLead?.possibleDuplicateOf).toBeTruthy();
   });
 
-  it('verifies Calendly webhook signature (401 on invalid) and enforces externalEventId idempotency', async () => {
-    const payload = {
-      event: 'invitee.created',
-      payload: {
-        uri: 'https://api.calendly.com/scheduled_events/evt_1/invitees/inv_1',
-        name: 'John Global',
-        email: 'john@global.io',
-        scheduled_event: {
-          name: 'Discovery Call',
-          start_time: '2026-12-15T10:00:00Z',
-        },
+  it('creates custom discovery_booking and rejects double-booked time slots with 409', async () => {
+    const bookingPayload = {
+      type: 'discovery_booking',
+      market: 'Foreign',
+      name: 'John Global',
+      email: 'john@global.io',
+      serviceType: 'Custom Software',
+      booking: {
+        date: '2026-12-20',
+        slot: '10:00 AM',
+        timezone: 'UTC+00:00',
+        platform: 'Google Meet',
       },
+      turnstileToken: 'test-turnstile-pass',
+      website_hp: '',
     };
-    const rawBody = JSON.stringify(payload);
-    const timestamp = '1700000000';
-    const sig = crypto
-      .createHmac('sha256', process.env.CALENDLY_WEBHOOK_SECRET!)
-      .update(`${timestamp}.${rawBody}`)
-      .digest('hex');
 
-    // Invalid signature -> 401
-    const badSigRes = await request(app)
-      .post('/api/v1/webhooks/calendly')
-      .set('Calendly-Webhook-Signature', `t=${timestamp},v1=deadbeef`)
-      .send(payload);
-    expect(badSigRes.status).toBe(401);
-    expect(badSigRes.body.error.code).toBe('INVALID_WEBHOOK_SIGNATURE');
+    const firstRes = await request(app).post('/api/v1/public/leads').send(bookingPayload);
+    expect(firstRes.status).toBe(201);
+    expect(firstRes.body.data.referenceId).toMatch(/^CF-\d{4}-\d{4}$/);
 
-    // Valid signature -> 200 creates lead
-    const okRes1 = await request(app)
-      .post('/api/v1/webhooks/calendly')
-      .set('Calendly-Webhook-Signature', `t=${timestamp},v1=${sig}`)
-      .send(payload);
-    expect(okRes1.status).toBe(200);
-    expect(okRes1.body.data.synced).toBe(true);
-
-    // Replayed identical webhook -> idempotent, no duplicate lead
-    const okRes2 = await request(app)
-      .post('/api/v1/webhooks/calendly')
-      .set('Calendly-Webhook-Signature', `t=${timestamp},v1=${sig}`)
-      .send(payload);
-    expect(okRes2.status).toBe(200);
-    expect(okRes2.body.data.idempotent).toBe(true);
+    const duplicateSlotRes = await request(app)
+      .post('/api/v1/public/leads')
+      .send({
+        ...bookingPayload,
+        name: 'Jane Global',
+        email: 'jane@global.io',
+      });
+    expect(duplicateSlotRes.status).toBe(409);
+    expect(duplicateSlotRes.body.error.code).toBe('VERSION_CONFLICT');
     expect(await Lead.countDocuments()).toBe(1);
   });
 

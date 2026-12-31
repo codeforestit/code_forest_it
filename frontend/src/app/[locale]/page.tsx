@@ -102,7 +102,7 @@ const FALLBACK_CASES: PublicCmsItem[] = [
     entityType: 'case_study',
     slug: 'uk-saas-crm-automation',
     title: 'Cross-Border SaaS Billing & Automated CRM Portal',
-    summary: 'Unified Calendly bookings, RBAC CRM inbox, and recurring Stripe invoicing.',
+    summary: 'Unified discovery call bookings, RBAC CRM inbox, and recurring Stripe invoicing.',
     body: '',
     roiMetrics: [
       { label: 'Ops Saved', value: '22 hrs/week' },
@@ -257,7 +257,7 @@ export default async function HomePage({
                 { name: 'MongoDB Atlas', tag: 'Cloud DB', icon: Database },
                 { name: 'Android & iOS', tag: 'Mobile Apps', icon: Smartphone },
                 { name: 'bKash · SSL', tag: 'BD Payments', icon: CreditCard },
-                { name: 'Stripe · Calendly', tag: 'Global Sync', icon: Calendar },
+                { name: 'Stripe · Booking', tag: 'Global Sync', icon: Calendar },
               ].map(({ name, tag, icon: Icon }) => (
                 <div
                   key={name}
@@ -391,7 +391,7 @@ export default async function HomePage({
               {
                 icon: Headphones,
                 title: '24/7 Local & Global Support',
-                desc: 'Instant WhatsApp support for Bangladesh & Calendly discovery calls worldwide.',
+                desc: 'Instant WhatsApp support for Bangladesh & scheduled discovery calls worldwide.',
               },
             ].map(({ icon: Icon, title, desc }) => (
               <div
