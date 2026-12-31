@@ -19,7 +19,7 @@ if (fs.existsSync(rootEnvPath)) {
 
 const next = require(path.join(__dirname, 'frontend', 'node_modules', 'next'));
 const { createApp } = require('./backend/dist/app');
-const { connectDB, disconnectDB } = require('./backend/dist/config/db');
+const { connectDB, disconnectDB, getDbStatus } = require('./backend/dist/config/db');
 const { notificationService } = require('./backend/dist/services/notification.service');
 
 const dev = process.env.NODE_ENV !== 'production';
@@ -32,42 +32,92 @@ const nextApp = next({
 });
 const handle = nextApp.getRequestHandler();
 
-async function start() {
-  await connectDB();
-  await nextApp.prepare();
+let dbConnectPromise = null;
+let dbConnected = false;
 
-  const server = createServer((req, res) => {
+function ensureDbConnected() {
+  if (dbConnected || getDbStatus() === 'connected') {
+    dbConnected = true;
+    return Promise.resolve();
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = connectDB()
+      .then(() => {
+        dbConnected = true;
+        notificationService.startOutboxWorker(60_000);
+      })
+      .catch((err) => {
+        dbConnectPromise = null;
+        console.error('❌ MongoDB Atlas connection failed:', err?.message || err);
+        throw err;
+      });
+  }
+  return dbConnectPromise;
+}
+
+// Prepare Next.js and connect MongoDB in parallel without blocking server.listen()
+const nextReadyPromise = nextApp.prepare().catch((err) => {
+  console.error('❌ Next.js prepare failed:', err);
+  throw err;
+});
+void ensureDbConnected().catch(() => undefined);
+
+const server = createServer(async (req, res) => {
+  try {
     const parsedUrl = parse(req.url || '/', true);
     const pathname = parsedUrl.pathname || '/';
 
-    // Route Express API & health check
-    if (pathname.startsWith('/api/v1') || pathname === '/health') {
+    // Respond immediately on /health so Passenger/uptime probes never hang
+    if (pathname === '/health') {
+      return expressApp(req, res);
+    }
+
+    // Route Express API (ensure MongoDB connection is ready)
+    if (pathname.startsWith('/api/v1')) {
+      try {
+        await ensureDbConnected();
+      } catch {
+        res.statusCode = 503;
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(
+          JSON.stringify({
+            success: false,
+            error: {
+              code: 'SERVICE_UNAVAILABLE',
+              message: 'Database connection is unavailable. Check MONGODB_URI and Atlas IP whitelist.',
+            },
+          }),
+        );
+      }
       return expressApp(req, res);
     }
 
     // Route all public pages, /admin, /api/revalidate, and static assets to Next.js
+    await nextReadyPromise;
     return handle(req, res, parsedUrl);
-  });
-
-  server.listen(port, () => {
-    console.log(`🚀 Code Forest IT (Combined App) ready on port ${port} (${process.env.NODE_ENV})`);
-    notificationService.startOutboxWorker(60_000);
-  });
-
-  const shutdown = async (signal) => {
-    console.log(`\n${signal} received. Shutting down gracefully...`);
-    notificationService.stopOutboxWorker();
-    server.close(async () => {
-      await disconnectDB();
-      process.exit(0);
-    });
-  };
-
-  process.on('SIGINT', () => void shutdown('SIGINT'));
-  process.on('SIGTERM', () => void shutdown('SIGTERM'));
-}
-
-start().catch((err) => {
-  console.error('❌ Combined server start error:', err);
-  process.exit(1);
+  } catch (err) {
+    console.error('❌ Request handling error:', err);
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'text/plain');
+      res.end('Internal Server Error');
+    }
+  }
 });
+
+// Listen immediately so cPanel Phusion Passenger binds cleanly without startup timeouts
+server.listen(port, () => {
+  console.log(`🚀 Code Forest IT (Combined App) listening on port ${port} (${process.env.NODE_ENV})`);
+});
+
+const shutdown = async (signal) => {
+  console.log(`\n${signal} received. Shutting down gracefully...`);
+  notificationService.stopOutboxWorker();
+  server.close(async () => {
+    await disconnectDB().catch(() => undefined);
+    process.exit(0);
+  });
+};
+
+process.on('SIGINT', () => void shutdown('SIGINT'));
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
