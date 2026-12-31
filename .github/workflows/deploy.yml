@@ -56,3 +56,4 @@ jobs:
             backend/src/**
             **/.env*
             tmp/**
+            **/node_modules/**
